@@ -390,6 +390,9 @@ type fieldsIssue struct {
 	SLAExpire          string // customfield_16580
 	Participants       string // customfield_10380
 	Customer           string // customfield_14082
+	Tester             string // customfield_15282
+	Closer             string // customfield_10010
+	Resolution         string // resolution
 	Status             string // status
 	Created            string // created
 	Labels             string // labels
@@ -440,6 +443,9 @@ func newIssueFields() fieldsIssue {
 		SLAExpire:          "customfield_16580",
 		Participants:       "customfield_10380",
 		Customer:           "customfield_14082",
+		Tester:             "customfield_15282",
+		Closer:             "customfield_10010",
+		Resolution:         "resolution",
 		Status:             "status",
 		Created:            "created",
 		Labels:             "labels",
