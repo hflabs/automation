@@ -238,11 +238,16 @@ func (j *jira) transitionIssueToStatus(ctx context.Context, issueKey string, tra
 }
 
 func (j *jira) CommentIssue(ctx context.Context, issueKey, comment string) error {
+	return j.CommentIssueWithVisibility(ctx, issueKey, comment, CommentVisibility{})
+}
+
+// CommentIssueWithVisibility adds a comment restricted to a Jira role or group.
+func (j *jira) CommentIssueWithVisibility(ctx context.Context, issueKey, comment string, visibility CommentVisibility) error {
 	return requests.
 		URL(fmt.Sprintf("%s/issue/%s/comment", j.BaseUrl, issueKey)).
 		Post().
 		Bearer(j.Token).
-		BodyJSON(IssueComment{Body: comment}).
+		BodyJSON(IssueComment{Body: comment, Visibility: visibility}).
 		AddValidator(validateStatus).
 		Fetch(ctx)
 }

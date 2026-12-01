@@ -28,6 +28,7 @@ type ApiJira interface {
 	AddLabel(ctx context.Context, issueKey string, label string) error
 
 	CommentIssue(ctx context.Context, issueKey, comment string) error
+	CommentIssueWithVisibility(ctx context.Context, issueKey, comment string, visibility CommentVisibility) error
 
 	// TransitionIssue is a low-level transition method by transition ID.
 	TransitionIssue(ctx context.Context, issueKey, transitionID string) error

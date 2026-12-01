@@ -74,6 +74,7 @@ type FieldsIssue struct {
 	Creator                 JiraUser        `json:"creator,omitzero"`
 	Reporter                JiraUser        `json:"reporter,omitzero"`
 	Closer                  JiraUser        `json:"customfield_10010,omitzero"`
+	Tester                  JiraUser        `json:"customfield_15282,omitzero"` // Тестировщик. ЕК
 	Developer               JiraUser        `json:"customfield_13280,omitzero"` //Разработчик. EAS
 	DevelopmentReviewer     JiraUser        `json:"customfield_15581,omitzero"` //Ревьюер разработки
 	Participants            []JiraUser      `json:"customfield_10380,omitzero"`
@@ -191,12 +192,20 @@ type IssueCommentsResponse struct {
 }
 
 type IssueComment struct {
-	Id           string   `json:"id,omitzero"`
-	Author       JiraUser `json:"author,omitzero"`
-	Body         string   `json:"body,omitzero"`
-	UpdateAuthor JiraUser `json:"update_author,omitzero"`
-	Created      JiraTime `json:"created,omitzero"`
-	Updated      JiraTime `json:"updated,omitzero"`
+	Visibility   CommentVisibility `json:"visibility,omitzero"`
+	Id           string            `json:"id,omitzero"`
+	Author       JiraUser          `json:"author,omitzero"`
+	Body         string            `json:"body,omitzero"`
+	UpdateAuthor JiraUser          `json:"update_author,omitzero"`
+	Created      JiraTime          `json:"created,omitzero"`
+	Updated      JiraTime          `json:"updated,omitzero"`
+}
+
+// CommentVisibility restricts a comment to a Jira role or group.
+// A zero value leaves the comment unrestricted.
+type CommentVisibility struct {
+	Type  string `json:"type"`
+	Value string `json:"value"`
 }
 
 type Version struct {
