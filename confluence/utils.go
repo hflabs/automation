@@ -10,12 +10,18 @@ import (
 
 var ErrNotFound = errors.New("confluence: data not found")
 
+// ErrConflict indicates that the page changed since the version being updated.
+var ErrConflict = errors.New("confluence: version conflict")
+
 func validateStatus(resp *http.Response) error {
 	if resp.StatusCode >= 200 && resp.StatusCode < 300 {
 		return nil
 	}
 	if resp.StatusCode == http.StatusNotFound {
 		return ErrNotFound
+	}
+	if resp.StatusCode == http.StatusConflict {
+		return ErrConflict
 	}
 	b, err := io.ReadAll(resp.Body)
 	if err != nil {

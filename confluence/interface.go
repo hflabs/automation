@@ -3,6 +3,7 @@ package confluence
 import "context"
 
 type ApiConfluence interface {
+	GetPageById(ctx context.Context, id string) (PageInfo, error)
 	GetContentById(ctx context.Context, id string) (string, error)
 	GetVersionById(ctx context.Context, id string) (VersionResponse, error)
 	GetPagesByName(ctx context.Context, name, spaceKey string) ([]PageInfo, error)
@@ -23,6 +24,7 @@ type ApiConfluence interface {
 	GetLabelsById(ctx context.Context, id string) ([]string, error)
 
 	UpdatePageById(ctx context.Context, id string, content string, reCreate bool) error
+	UpdatePageByIdWithVersion(ctx context.Context, id, title, content string, version int) error
 	UpdatePageByIdWithCheck(ctx context.Context, id string, content string, reCreate bool) error
 	UpdatePageTitle(ctx context.Context, id, title string) error
 	UpdatePageParentById(ctx context.Context, id, parentId string) error
