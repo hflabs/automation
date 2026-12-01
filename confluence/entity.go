@@ -1,9 +1,8 @@
 package confluence
 
 type confluence struct {
-	user     string
-	password string
-	baseUrl  string
+	token   string
+	baseUrl string
 }
 
 type Space struct {

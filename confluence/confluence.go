@@ -16,20 +16,22 @@ import (
 	"github.com/carlmjohnson/requests"
 )
 
-func NewConfluence(baseUrl, user, password string) ApiConfluence {
-	return &confluence{user: user, password: password, baseUrl: baseUrl}
+// NewConfluence creates a client authenticated with a personal access token.
+// baseURL is the content endpoint, for example https://host/rest/api/content.
+func NewConfluence(baseURL, token string) ApiConfluence {
+	return &confluence{token: token, baseUrl: strings.TrimRight(baseURL, "/")}
 }
 
 func (c *confluence) GetPagesByName(ctx context.Context, name, spaceKey string) ([]PageInfo, error) {
 	var resp searchPagesResponse
-	err := requests.
-		URL(c.baseUrl).
+	err := c.request().
+		BaseURL(c.baseUrl).
 		Method(http.MethodGet).
 		Param("title", name).
 		Param("spaceKey", spaceKey).
 		Param("type", "page").
+		Param("expand", "space").
 		ContentType("application/json").
-		BasicAuth(c.user, c.password).
 		ToJSON(&resp).
 		AddValidator(validateStatus).
 		Fetch(ctx)
@@ -62,14 +64,18 @@ func (c *confluence) GetChildPageByName(ctx context.Context, parentPageId, name 
 }
 
 func (c *confluence) GetPagesByIncludedName(ctx context.Context, name, spaceKey string) ([]PageInfo, error) {
-	cqlQuery := fmt.Sprintf("space=\"%s\" AND type=\"page\" AND title~\"%s\"", spaceKey, name)
+	escape := strings.NewReplacer(`\`, `\\`, `"`, `\"`)
+	cqlQuery := fmt.Sprintf(`type="page" AND title~"%s"`, escape.Replace(name))
+	if spaceKey != "" {
+		cqlQuery = fmt.Sprintf(`space="%s" AND %s`, escape.Replace(spaceKey), cqlQuery)
+	}
 	var resp searchPagesResponse
-	err := requests.
-		URL(fmt.Sprintf("%s/search", c.baseUrl)).
+	err := c.request().
+		BaseURL(fmt.Sprintf("%s/search", c.baseUrl)).
 		Method(http.MethodGet).
 		Param("cql", cqlQuery).
+		Param("expand", "space").
 		ContentType("application/json").
-		BasicAuth(c.user, c.password).
 		ToJSON(&resp).
 		AddValidator(validateStatus).
 		Fetch(ctx)
@@ -81,11 +87,10 @@ func (c *confluence) GetPagesByIncludedName(ctx context.Context, name, spaceKey 
 
 func (c *confluence) GetContentById(ctx context.Context, id string) (string, error) {
 	var resp PageInfo
-	err := requests.
-		URL(fmt.Sprintf("%s/%s", c.baseUrl, id)).
+	err := c.request().
+		BaseURL(fmt.Sprintf("%s/%s", c.baseUrl, id)).
 		Method(http.MethodGet).
 		Param("expand", "body.storage").
-		BasicAuth(c.user, c.password).
 		ToJSON(&resp).
 		AddValidator(validateStatus).
 		Fetch(ctx)
@@ -100,12 +105,11 @@ func (c *confluence) GetContentById(ctx context.Context, id string) (string, err
 
 func (c *confluence) GetVersionById(ctx context.Context, id string) (VersionResponse, error) {
 	var resp VersionResponse
-	err := requests.
-		URL(fmt.Sprintf("%s/%s", c.baseUrl, id)).
+	err := c.request().
+		BaseURL(fmt.Sprintf("%s/%s", c.baseUrl, id)).
 		Method(http.MethodGet).
 		Param("expand", "version").
 		ContentType("application/json").
-		BasicAuth(c.user, c.password).
 		ToJSON(&resp).
 		AddValidator(validateStatus).
 		Fetch(ctx)
@@ -134,12 +138,11 @@ func (c *confluence) getUser(ctx context.Context, paramName, paramValue string) 
 	var u User
 	// baseUrl обычно используем https://confluence.ru/rest/api/content
 	baseUrl := strings.Replace(c.baseUrl, "/content", "/user", 1)
-	err := requests.
-		URL(baseUrl).
+	err := c.request().
+		BaseURL(baseUrl).
 		Method(http.MethodGet).
 		Param(paramName, paramValue).
 		ContentType("application/json").
-		BasicAuth(c.user, c.password).
 		ToJSON(&u).
 		AddValidator(validateStatus).
 		Fetch(ctx)
@@ -157,11 +160,10 @@ func (c *confluence) CreatePage(ctx context.Context, name, spaceKey, content, pa
 		Parents: []PageInfo{{Type: "page", Id: parentPageId}},
 		Body:    &PageBody{Storage: PageStorage{Value: content, Representation: "storage"}},
 	}
-	err := requests.
-		URL(c.baseUrl).
+	err := c.request().
+		BaseURL(c.baseUrl).
 		Method(http.MethodPost).
 		ContentType("application/json").
-		BasicAuth(c.user, c.password).
 		BodyJSON(req).
 		ToJSON(&req).
 		AddValidator(validateStatus).
@@ -249,11 +251,10 @@ func (c *confluence) UpdatePageTitle(ctx context.Context, id, title string) erro
 }
 
 func (c *confluence) updatePage(ctx context.Context, id string, req PageInfo) error {
-	return requests.
-		URL(fmt.Sprintf("%s/%s", c.baseUrl, id)).
+	return c.request().
+		BaseURL(fmt.Sprintf("%s/%s", c.baseUrl, id)).
 		Method(http.MethodPut).
 		ContentType("application/json").
-		BasicAuth(c.user, c.password).
 		BodyJSON(req).
 		AddValidator(validateStatus).
 		Fetch(ctx)
@@ -280,11 +281,10 @@ func (c *confluence) UpdatePageParentById(ctx context.Context, id, parentPageId 
 
 func (c *confluence) AddLabelById(ctx context.Context, id, label string) error {
 	req := Label{Prefix: "global", Name: label}
-	err := requests.
-		URL(fmt.Sprintf("%s/%s/label", c.baseUrl, id)).
+	err := c.request().
+		BaseURL(fmt.Sprintf("%s/%s/label", c.baseUrl, id)).
 		Method(http.MethodPost).
 		ContentType("application/json").
-		BasicAuth(c.user, c.password).
 		BodyJSON(req).
 		AddValidator(validateStatus).
 		Fetch(ctx)
@@ -296,11 +296,10 @@ func (c *confluence) AddLabelById(ctx context.Context, id, label string) error {
 
 func (c *confluence) GetLabelsById(ctx context.Context, id string) ([]string, error) {
 	var resp labelResponse
-	err := requests.
-		URL(fmt.Sprintf("%s/%s/label", c.baseUrl, id)).
+	err := c.request().
+		BaseURL(fmt.Sprintf("%s/%s/label", c.baseUrl, id)).
 		Method(http.MethodGet).
 		ContentType("application/json").
-		BasicAuth(c.user, c.password).
 		ToJSON(&resp).
 		AddValidator(validateStatus).
 		Fetch(ctx)
@@ -316,12 +315,11 @@ func (c *confluence) GetLabelsById(ctx context.Context, id string) ([]string, er
 
 func (c *confluence) GetChildrenById(ctx context.Context, id string, limit int) ([]PageInfo, error) {
 	var resp searchPagesResponse
-	err := requests.
-		URL(fmt.Sprintf("%s/%s/child/page", c.baseUrl, id)).
+	err := c.request().
+		BaseURL(fmt.Sprintf("%s/%s/child/page", c.baseUrl, id)).
 		Method(http.MethodGet).
 		Param("limit", strconv.Itoa(limit)).
 		ContentType("application/json").
-		BasicAuth(c.user, c.password).
 		ToJSON(&resp).
 		AddValidator(validateStatus).
 		Fetch(ctx)
@@ -358,12 +356,11 @@ func (c *confluence) GetChildrenByIdRecursive(ctx context.Context, id string, li
 func (c *confluence) SetRestrictionUser(ctx context.Context, id, username, action string) error {
 	// метод работает только в экспериментальном апи, поэтому делаем подмену
 	baseUrl := strings.Replace(c.baseUrl, "/api/", "/experimental/", 1)
-	err := requests.
-		URL(fmt.Sprintf("%s/%s/restriction/byOperation/%s/user", baseUrl, id, action)).
+	err := c.request().
+		BaseURL(fmt.Sprintf("%s/%s/restriction/byOperation/%s/user", baseUrl, id, action)).
 		Method(http.MethodPut).
 		Param("userName", username).
 		ContentType("application/json").
-		BasicAuth(c.user, c.password).
 		AddValidator(validateStatus).
 		Fetch(ctx)
 	if err != nil {
@@ -375,11 +372,10 @@ func (c *confluence) SetRestrictionUser(ctx context.Context, id, username, actio
 func (c *confluence) SetRestrictionGroup(ctx context.Context, id, groupName, action string) error {
 	// метод работает только в экспериментальном апи, поэтому делаем подмену
 	baseUrl := strings.Replace(c.baseUrl, "/api/", "/experimental/", 1)
-	err := requests.
-		URL(fmt.Sprintf("%s/%s/restriction/byOperation/%s/group/%s", baseUrl, id, action, groupName)).
+	err := c.request().
+		BaseURL(fmt.Sprintf("%s/%s/restriction/byOperation/%s/group/%s", baseUrl, id, action, groupName)).
 		Method(http.MethodPut).
 		ContentType("application/json").
-		BasicAuth(c.user, c.password).
 		AddValidator(validateStatus).
 		Fetch(ctx)
 	if err != nil {
@@ -389,11 +385,15 @@ func (c *confluence) SetRestrictionGroup(ctx context.Context, id, groupName, act
 }
 
 func (c *confluence) SetRestrictionsForHFLabsOnly(ctx context.Context, id string) error {
-	err := c.SetRestrictionUser(ctx, id, c.user, "update")
+	username, err := c.currentUsername(ctx)
 	if err != nil {
 		return err
 	}
-	err = c.SetRestrictionUser(ctx, id, c.user, "read")
+	err = c.SetRestrictionUser(ctx, id, username, "update")
+	if err != nil {
+		return err
+	}
+	err = c.SetRestrictionUser(ctx, id, username, "read")
 	if err != nil {
 		return err
 	}
@@ -410,11 +410,10 @@ func (c *confluence) SetRestrictionsForHFLabsOnly(ctx context.Context, id string
 
 func (c *confluence) GetRestrictionsById(ctx context.Context, id string) (Restrictions, error) {
 	var restrictions Restrictions
-	err := requests.
-		URL(fmt.Sprintf("%s/%s/restriction/byOperation", c.baseUrl, id)).
+	err := c.request().
+		BaseURL(fmt.Sprintf("%s/%s/restriction/byOperation", c.baseUrl, id)).
 		Method(http.MethodGet).
 		ContentType("application/json").
-		BasicAuth(c.user, c.password).
 		ToJSON(&restrictions).
 		AddValidator(validateStatus).
 		Fetch(ctx)
@@ -426,11 +425,10 @@ func (c *confluence) GetRestrictionsById(ctx context.Context, id string) (Restri
 
 func (c *confluence) GetRestrictionByOperationById(ctx context.Context, id, operation string) (RestrictionByOperation, error) {
 	var restrictions RestrictionByOperation
-	err := requests.
-		URL(fmt.Sprintf("%s/%s/restriction/byOperation/%s", c.baseUrl, id, operation)).
+	err := c.request().
+		BaseURL(fmt.Sprintf("%s/%s/restriction/byOperation/%s", c.baseUrl, id, operation)).
 		Method(http.MethodGet).
 		ContentType("application/json").
-		BasicAuth(c.user, c.password).
 		ToJSON(&restrictions).
 		AddValidator(validateStatus).
 		Fetch(ctx)
@@ -446,12 +444,11 @@ func (c *confluence) GetAttachments(ctx context.Context, pageID string) ([]Attac
 	var attachments []Attachment
 	for start := 0; ; {
 		var resp AttachmentResponse
-		err := requests.
-			URL(fmt.Sprintf("%s/%s/child/attachment", c.baseUrl, pageID)).
+		err := c.request().
+			BaseURL(fmt.Sprintf("%s/%s/child/attachment", c.baseUrl, pageID)).
 			Method(http.MethodGet).
 			Param("start", strconv.Itoa(start)).
 			Param("limit", strconv.Itoa(limit)).
-			BasicAuth(c.user, c.password).
 			ToJSON(&resp).
 			AddValidator(validateStatus).
 			Fetch(ctx)
@@ -484,10 +481,9 @@ func (c *confluence) DownloadAttachment(ctx context.Context, attachment Attachme
 	}
 
 	var buf bytes.Buffer
-	err = requests.
-		URL(downloadURL).
+	err = c.request().
+		BaseURL(downloadURL).
 		Method(http.MethodGet).
-		BasicAuth(c.user, c.password).
 		ToBytesBuffer(&buf).
 		AddValidator(validateStatus).
 		Fetch(ctx)
@@ -555,8 +551,8 @@ func (c *confluence) UpdateAttachment(ctx context.Context, pageID, attachmentID,
 }
 
 func (c *confluence) uploadAttachment(ctx context.Context, uploadURL, title string, data []byte) error {
-	return requests.
-		URL(uploadURL).
+	return c.request().
+		BaseURL(uploadURL).
 		Method(http.MethodPost).
 		Header("X-Atlassian-Token", "no-check").
 		Config(requests.BodyMultipart("", func(multi *multipart.Writer) error {
@@ -567,7 +563,6 @@ func (c *confluence) uploadAttachment(ctx context.Context, uploadURL, title stri
 			_, err = io.Copy(file, bytes.NewReader(data))
 			return err
 		})).
-		BasicAuth(c.user, c.password).
 		AddValidator(validateStatus).
 		Fetch(ctx)
 }
