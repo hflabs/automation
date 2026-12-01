@@ -566,3 +566,30 @@ func (c *confluence) uploadAttachment(ctx context.Context, uploadURL, title stri
 		AddValidator(validateStatus).
 		Fetch(ctx)
 }
+
+// GetPagesByText ищет в контенте и заголовке. Пустой ключ пространства ищет среди всех
+func (c *confluence) GetPagesByText(ctx context.Context, text, spaceKey string, limit int) ([]PageInfo, error) {
+	if limit <= 0 {
+		return nil, fmt.Errorf("GetPagesByText: limit must be positive")
+	}
+	escape := strings.NewReplacer(`\`, `\\`, `"`, `\"`)
+	cql := fmt.Sprintf(`type="page" AND text~"%s"`, escape.Replace(text))
+	if spaceKey != "" {
+		cql = fmt.Sprintf(`space="%s" AND %s`, escape.Replace(spaceKey), cql)
+	}
+	var resp searchPagesResponse
+	err := c.request().
+		BaseURL(fmt.Sprintf("%s/search", c.baseUrl)).
+		Method(http.MethodGet).
+		Param("cql", cql).
+		Param("expand", "space").
+		Param("limit", strconv.Itoa(limit)).
+		ContentType("application/json").
+		ToJSON(&resp).
+		AddValidator(validateStatus).
+		Fetch(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("GetPagesByText: search confluence pages: %w", err)
+	}
+	return resp.Results[:min(len(resp.Results), limit)], nil
+}

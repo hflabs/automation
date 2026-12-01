@@ -7,6 +7,7 @@ type ApiConfluence interface {
 	GetVersionById(ctx context.Context, id string) (VersionResponse, error)
 	GetPagesByName(ctx context.Context, name, spaceKey string) ([]PageInfo, error)
 	GetPagesByIncludedName(ctx context.Context, name, spaceKey string) ([]PageInfo, error)
+	GetPagesByText(ctx context.Context, text, spaceKey string, limit int) ([]PageInfo, error)
 	GetChildPageByName(ctx context.Context, parentPageId, name string) (PageInfo, bool, error)
 
 	GetUserByUsername(ctx context.Context, username string) (*User, error)
