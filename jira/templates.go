@@ -293,6 +293,7 @@ type changelogField struct {
 	LearnNeedToGo           string // Стоит ли идти в следующем году (или можно просто посмотреть видео выступлений)?
 	LearnUsefulContacts     string // Полезные контакты или конструктивные диалоги
 	LearnMaterialsLink      string // Ссылка на материалы мероприятия
+	LearnEndDate            string // Дата окончания обучения
 }
 
 func newChangelogFields() changelogField {
@@ -325,6 +326,7 @@ func newChangelogFields() changelogField {
 		LearnNeedToGo:           "Стоит ли идти в следующем году (или можно просто посмотреть видео выступлений)?",
 		LearnUsefulContacts:     "Полезные контакты или конструктивные диалоги",
 		LearnMaterialsLink:      "Ссылка на материалы мероприятия",
+		LearnEndDate:            "Дата окончания обучения",
 	}
 }
 
