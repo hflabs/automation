@@ -426,6 +426,7 @@ type fieldsIssue struct {
 	LearnNeedToGo           string // Стоит ли идти в следующем году (или можно просто посмотреть видео выступлений)?
 	LearnUsefulContacts     string // Полезные контакты или конструктивные диалоги
 	LearnMaterialsLink      string // Ссылка на материалы мероприятия
+	LearnEndDate            string // Дата окончания обучения
 
 	Parent   string // parent
 	SubTasks string // subtasks
@@ -478,6 +479,7 @@ func newIssueFields() fieldsIssue {
 		LearnNeedToGo:           "customfield_16984",
 		LearnUsefulContacts:     "customfield_16985",
 		LearnMaterialsLink:      "customfield_16986",
+		LearnEndDate:            "customfield_17480",
 
 		Parent:   "parent",
 		SubTasks: "subtasks",

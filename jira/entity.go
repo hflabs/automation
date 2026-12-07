@@ -97,6 +97,7 @@ type FieldsIssue struct {
 	LearnNeedToGo           string          `json:"customfield_16984,omitzero"`
 	LearnUsefulContacts     string          `json:"customfield_16985,omitzero"`
 	LearnMaterialsLink      string          `json:"customfield_16986,omitzero"`
+	LearnEndDate            JiraTime        `json:"customfield_17480,omitzero"`
 	Created                 JiraTime        `json:"created,omitzero"`
 	Updated                 JiraTime        `json:"updated,omitzero"`
 	FreeStringValue         string          `json:"freeValue,omitzero"`
