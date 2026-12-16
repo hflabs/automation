@@ -265,17 +265,17 @@ func newSingleItem() singleItem {
 }
 
 type changelogField struct {
-	Status         string // Статус
-	StoryPoints    string // Story Points
-	BusinessValue  string // Business Value
-	WeightedJob    string // Weighted Job
-	Assignee       string // Исполнитель
-	ReleaseNotes   string // Ссылка на RN
-	Components     string // Компоненты
-	DueDate        string // Срок исполнения
-	Participants   string // Участники
-	Product        string // Продукт/Модуль
-	ProductUpdater string // Продукт
+	Status        string // Статус
+	StoryPoints   string // Story Points
+	BusinessValue string // Business Value
+	WeightedJob   string // Weighted Job
+	Assignee      string // Исполнитель
+	ReleaseNotes  string // Ссылка на RN
+	Components    string // Компоненты
+	DueDate       string // Срок исполнения
+	Participants  string // Участники
+	Product       string // Продукт/Модуль
+	Products      string // Продукт
 
 	LearnTime               string // Месяц и год обучения
 	LearnForWho             string // Для кого еще подходит это обучение?
@@ -299,17 +299,17 @@ type changelogField struct {
 
 func newChangelogFields() changelogField {
 	return changelogField{
-		Status:         "status",
-		StoryPoints:    "Story Points",
-		BusinessValue:  "Business Value",
-		WeightedJob:    "Weighted Job",
-		Assignee:       "assignee",
-		ReleaseNotes:   "Release Notes",
-		Components:     "components",
-		DueDate:        "Срок исполнения",
-		Participants:   "Участники",
-		Product:        "Продукт/Модуль",
-		ProductUpdater: "Продукт",
+		Status:        "status",
+		StoryPoints:   "Story Points",
+		BusinessValue: "Business Value",
+		WeightedJob:   "Weighted Job",
+		Assignee:      "assignee",
+		ReleaseNotes:  "Release Notes",
+		Components:    "components",
+		DueDate:       "Срок исполнения",
+		Participants:  "Участники",
+		Product:       "Продукт/Модуль",
+		Products:      "Продукт",
 
 		LearnTime:               "Месяц и год обучения",
 		LearnForWho:             "Для кого еще подходит это обучение?",
