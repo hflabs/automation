@@ -107,6 +107,7 @@ type FieldsIssue struct {
 	SourceRequest           IssueField      `json:"customfield_14083,omitzero"`
 	Customer                IssueField      `json:"customfield_14082,omitzero"`
 	ProductSup              IssueField      `json:"customfield_16880,omitzero"`
+	ProductUpdater          IssueField      `json:"customfield_17981,omitzero"`
 	Labels                  []string        `json:"labels,omitempty"`
 	Parent                  *IssueJira      `json:"parent,omitzero"`
 	SubTasks                []IssueJira     `json:"subtasks,omitzero"`

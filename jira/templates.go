@@ -265,16 +265,17 @@ func newSingleItem() singleItem {
 }
 
 type changelogField struct {
-	Status        string // Статус
-	StoryPoints   string // Story Points
-	BusinessValue string // Business Value
-	WeightedJob   string // Weighted Job
-	Assignee      string // Исполнитель
-	ReleaseNotes  string // Ссылка на RN
-	Components    string // Компоненты
-	DueDate       string // Срок исполнения
-	Participants  string // Участники
-	Product       string // Продукт/Модуль
+	Status         string // Статус
+	StoryPoints    string // Story Points
+	BusinessValue  string // Business Value
+	WeightedJob    string // Weighted Job
+	Assignee       string // Исполнитель
+	ReleaseNotes   string // Ссылка на RN
+	Components     string // Компоненты
+	DueDate        string // Срок исполнения
+	Participants   string // Участники
+	Product        string // Продукт/Модуль
+	ProductUpdater string // Продукт
 
 	LearnTime               string // Месяц и год обучения
 	LearnForWho             string // Для кого еще подходит это обучение?
@@ -298,16 +299,17 @@ type changelogField struct {
 
 func newChangelogFields() changelogField {
 	return changelogField{
-		Status:        "status",
-		StoryPoints:   "Story Points",
-		BusinessValue: "Business Value",
-		WeightedJob:   "Weighted Job",
-		Assignee:      "assignee",
-		ReleaseNotes:  "Release Notes",
-		Components:    "components",
-		DueDate:       "Срок исполнения",
-		Participants:  "Участники",
-		Product:       "Продукт/Модуль",
+		Status:         "status",
+		StoryPoints:    "Story Points",
+		BusinessValue:  "Business Value",
+		WeightedJob:    "Weighted Job",
+		Assignee:       "assignee",
+		ReleaseNotes:   "Release Notes",
+		Components:     "components",
+		DueDate:        "Срок исполнения",
+		Participants:   "Участники",
+		Product:        "Продукт/Модуль",
+		ProductUpdater: "Продукт",
 
 		LearnTime:               "Месяц и год обучения",
 		LearnForWho:             "Для кого еще подходит это обучение?",
@@ -408,6 +410,7 @@ type fieldsIssue struct {
 	Type              string // type
 	SupportEmailTopic string // customfield_16881
 	ProductSup        string // customfield_16880
+	ProductUpdater    string // customfield_17981
 	AffectedModules   string // customfield_17086
 	UpdaterRelease    string // customfield_12780
 
@@ -461,6 +464,7 @@ func newIssueFields() fieldsIssue {
 		Type:               "type",
 		SupportEmailTopic:  "customfield_16881",
 		ProductSup:         "customfield_16880",
+		ProductUpdater:     "customfield_17981",
 		AffectedModules:    "customfield_17086",
 		UpdaterRelease:     "customfield_12780",
 
