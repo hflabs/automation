@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"net/url"
+	"strconv"
 	"strings"
 
 	"github.com/carlmjohnson/requests"
@@ -97,10 +98,33 @@ func (j *jira) GetIssueById(ctx context.Context, issueId string, fields ...strin
 	return resp, nil
 }
 
+func (j *jira) SearchUsers(ctx context.Context, username string, maxResults int) ([]JiraUser, error) {
+	var users []JiraUser
+	err := requests.URL(j.BaseUrl+"/user/search").
+		Param("username", username).
+		Param("maxResults", strconv.Itoa(maxResults)).
+		Bearer(j.Token).
+		ToJSON(&users).
+		AddValidator(validateStatus).
+		Fetch(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return users, nil
+}
+
 func (j *jira) GetUserByKey(ctx context.Context, userKey string) (JiraUser, error) {
+	return j.getUser(ctx, "key", userKey)
+}
+
+func (j *jira) GetUserByUsername(ctx context.Context, username string) (JiraUser, error) {
+	return j.getUser(ctx, "username", username)
+}
+
+func (j *jira) getUser(ctx context.Context, param, value string) (JiraUser, error) {
 	var resp JiraUser
-	err := requests.
-		URL(fmt.Sprintf("%s/user?key=%s", j.BaseUrl, url.QueryEscape(userKey))).
+	err := requests.URL(j.BaseUrl+"/user").
+		Param(param, value).
 		Bearer(j.Token).
 		ToJSON(&resp).
 		AddValidator(validateStatus).

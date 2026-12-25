@@ -12,6 +12,8 @@ type ApiJira interface {
 	GetIssueChangelog(ctx context.Context, issueId string) ([]ChangeLog, error)
 	GetProjectVersions(ctx context.Context, projectKey string) ([]ProjectVersion, error)
 	GetUserByKey(ctx context.Context, userKey string) (JiraUser, error)
+	GetUserByUsername(ctx context.Context, username string) (JiraUser, error)
+	SearchUsers(ctx context.Context, username string, maxResults int) ([]JiraUser, error)
 	GetFields(ctx context.Context) ([]IssueField, error)
 	GetIssueTypeMeta(ctx context.Context, projectKey, issueTypeId string) (*IssueTypeMeta, error)
 
