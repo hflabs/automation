@@ -313,6 +313,37 @@ func (c *confluence) GetLabelsById(ctx context.Context, id string) ([]string, er
 	return labels, nil
 }
 
+// GetDescendantsWithContent возвращает страницы всех уровней с содержимым в формате storage.
+func (c *confluence) GetDescendantsWithContent(ctx context.Context, id string) ([]PageInfo, error) {
+	var pages []PageInfo
+	for start := 0; ; {
+		var resp searchPagesResponse
+		err := c.request().
+			BaseURL(c.baseUrl+"/search").
+			Param("cql", "ancestor="+id).
+			Param("expand", "body.storage").
+			Param("limit", "25").
+			Param("start", strconv.Itoa(start)).
+			ToJSON(&resp).
+			AddValidator(validateStatus).
+			Fetch(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("GetDescendantsWithContent pageId %s start %d: %w", id, start, err)
+		}
+		if resp.Results == nil {
+			return nil, fmt.Errorf("GetDescendantsWithContent pageId %s: missing results at %d", id, start)
+		}
+		pages = append(pages, resp.Results...)
+		if resp.Links.Next == "" {
+			return pages, nil
+		}
+		if resp.Limit <= 0 || len(resp.Results) == 0 {
+			return nil, fmt.Errorf("GetDescendantsWithContent pageId %s: invalid pagination at %d", id, start)
+		}
+		start += resp.Limit
+	}
+}
+
 func (c *confluence) GetChildrenById(ctx context.Context, id string, limit int) ([]PageInfo, error) {
 	var resp searchPagesResponse
 	err := c.request().
@@ -446,6 +477,7 @@ func (c *confluence) GetAttachments(ctx context.Context, pageID string) ([]Attac
 		var resp AttachmentResponse
 		err := c.request().
 			BaseURL(fmt.Sprintf("%s/%s/child/attachment", c.baseUrl, pageID)).
+			Param("expand", "version").
 			Method(http.MethodGet).
 			Param("start", strconv.Itoa(start)).
 			Param("limit", strconv.Itoa(limit)).
@@ -539,7 +571,12 @@ func (c *confluence) attachmentDownloadURL(attachment Attachment) (string, error
 	if err != nil {
 		return "", err
 	}
-	return baseURL.ResolveReference(downloadURL).String(), nil
+	// Не отправляем токен Confluence на сторонний адрес из ссылки на вложение.
+	resolved := baseURL.ResolveReference(downloadURL)
+	if resolved.Scheme != baseURL.Scheme || !strings.EqualFold(resolved.Host, baseURL.Host) {
+		return "", fmt.Errorf("attachment download URL has a different origin")
+	}
+	return resolved.String(), nil
 }
 
 func (c *confluence) CreateAttachment(ctx context.Context, pageID, title string, data []byte) error {

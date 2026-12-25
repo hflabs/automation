@@ -15,6 +15,7 @@ type ApiConfluence interface {
 	GetUserByKey(ctx context.Context, key string) (*User, error)
 
 	GetChildrenById(ctx context.Context, id string, limit int) ([]PageInfo, error)
+	GetDescendantsWithContent(ctx context.Context, id string) ([]PageInfo, error)
 	GetChildrenByIdRecursive(ctx context.Context, id string, limit int) ([]PageInfo, error)
 
 	CreatePage(ctx context.Context, name, spaceKey, content string, parentPageId string) (string, error)

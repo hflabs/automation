@@ -1,5 +1,10 @@
 package confluence
 
+import (
+	"encoding/json"
+	"time"
+)
+
 type confluence struct {
 	token   string
 	baseUrl string
@@ -46,6 +51,9 @@ type VersionResponse struct {
 }
 
 type searchPagesResponse struct {
+	Links struct {
+		Next string `json:"next"`
+	} `json:"_links"`
 	Results []PageInfo `json:"results"`
 	Start   int        `json:"start,omitempty"`
 	Limit   int        `json:"limit,omitempty"`
@@ -112,7 +120,43 @@ type AttachmentResponse struct {
 	Size    int          `json:"size,omitempty"`
 }
 
+// ConfluenceTime поддерживает RFC 3339 и смещение без двоеточия из Confluence Server.
+type ConfluenceTime struct {
+	time.Time
+}
+
+func (t *ConfluenceTime) UnmarshalJSON(data []byte) error {
+	var value string
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	if value == "" {
+		t.Time = time.Time{}
+		return nil
+	}
+
+	parsed, err := time.Parse(time.RFC3339Nano, value)
+	if err != nil {
+		parsed, err = time.Parse("2006-01-02T15:04:05-0700", value)
+		if err != nil {
+			return err
+		}
+	}
+	t.Time = parsed
+	return nil
+}
+
 type Attachment struct {
+	Version struct {
+		When ConfluenceTime `json:"when"`
+	} `json:"version"`
+	Metadata struct {
+		MediaType string `json:"mediaType"`
+	} `json:"metadata"`
+	Extensions struct {
+		FileSize int    `json:"fileSize"`
+		Comment  string `json:"comment"`
+	} `json:"extensions"`
 	ID    string `json:"id"`
 	Title string `json:"title"`
 	Links struct {
